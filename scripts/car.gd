@@ -5,12 +5,15 @@ class_name RallyCar
 @export var player_id: int = 1
 @export var vehicle_id: int = 1
 
-const ACCELERATION := 25.0
-const MAX_SPEED := 42.0
-const REVERSE_SPEED := 12.0
-const STEER_RATE := 1.65
-const GRIP := 7.5
-const HANDBRAKE_GRIP := 1.2
+const ACCELERATION := 20.0
+const BRAKE_FORCE := 34.0
+const REVERSE_ACCELERATION := 11.0
+const MAX_SPEED := 38.0
+const REVERSE_SPEED := 10.0
+const STEER_RATE := 1.35
+const GRIP := 3.8
+const HANDBRAKE_GRIP := 0.75
+const ROLLING_RESISTANCE := 0.55
 const WHEEL_RADIUS := 0.43
 const SUBARU_MODEL: PackedScene = preload("res://art/vehicles/subaru_gc8.glb")
 const EVO_MODEL: PackedScene = preload("res://art/vehicles/evo_vi_marlboro.glb")
@@ -156,28 +159,48 @@ func _physics_process(delta: float) -> void:
         wheel.rotation.y = -steering * 0.34
 
 func _read_controls() -> void:
-    throttle = Input.get_axis("brake", "accelerate")
-    steering = Input.get_axis("steer_right", "steer_left")
+    throttle = Input.get_action_strength("accelerate") - Input.get_action_strength("brake")
+    steering = Input.get_axis("steer_left", "steer_right")
     handbrake = Input.is_action_pressed("handbrake")
 
 func _drive(delta: float) -> void:
     var forward := -global_transform.basis.z
     var right := global_transform.basis.x
     var forward_speed := velocity.dot(forward)
-    var target_speed := MAX_SPEED if throttle >= 0.0 else REVERSE_SPEED
-    if abs(throttle) > 0.01:
-        velocity += forward * throttle * ACCELERATION * delta
+    var accelerate_input := Input.get_action_strength("accelerate")
+    var brake_input := Input.get_action_strength("brake")
+
+    if accelerate_input > 0.01:
+        velocity += forward * ACCELERATION * accelerate_input * delta
+    elif brake_input > 0.01:
+        if forward_speed > 1.0:
+            velocity -= forward * BRAKE_FORCE * brake_input * delta
+        elif forward_speed < -1.0:
+            velocity += forward * BRAKE_FORCE * brake_input * delta
+        else:
+            velocity -= forward * REVERSE_ACCELERATION * brake_input * delta
     else:
-        velocity = velocity.move_toward(Vector3.ZERO, 4.0 * delta)
+        var planar := Vector3(velocity.x, 0.0, velocity.z)
+        planar = planar.move_toward(Vector3.ZERO, ROLLING_RESISTANCE * delta)
+        velocity.x = planar.x
+        velocity.z = planar.z
+
+    forward_speed = velocity.dot(forward)
+    var clamped_forward_speed := clampf(forward_speed, -REVERSE_SPEED, MAX_SPEED)
+    velocity += forward * (clamped_forward_speed - forward_speed)
+
     var lateral_speed := velocity.dot(right)
     var grip := HANDBRAKE_GRIP if handbrake else GRIP
-    velocity -= right * lateral_speed * clamp(grip * delta, 0.0, 1.0)
-    var speed_factor: float = clampf(abs(forward_speed) / 8.0, 0.0, 1.0)
-    rotate_y(steering * STEER_RATE * speed_factor * delta * sign(forward_speed if abs(forward_speed) > 0.2 else 1.0))
-    if velocity.length() > target_speed and throttle != 0.0:
-        velocity = velocity.normalized() * target_speed
-    velocity.y -= 22.0 * delta
+    velocity -= right * lateral_speed * clampf(grip * delta, 0.0, 1.0)
+
+    var speed_factor := clampf(abs(forward_speed) / 5.0, 0.12, 1.0)
+    var travel_direction := -1.0 if forward_speed < -0.2 else 1.0
+    rotate_y(-steering * STEER_RATE * speed_factor * delta * travel_direction)
+
+    velocity.y -= 24.0 * delta
     move_and_slide()
+    if is_on_floor() and velocity.y < 0.0:
+        velocity.y = 0.0
 
 func apply_remote_state(pos: Vector3, rot: Vector3, vel: Vector3) -> void:
     if is_multiplayer_authority():
