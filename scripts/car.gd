@@ -10,6 +10,8 @@ const REVERSE_SPEED := 12.0
 const STEER_RATE := 1.65
 const GRIP := 7.5
 const HANDBRAKE_GRIP := 1.2
+const SUBARU_MODEL: PackedScene = preload("res://art/vehicles/subaru_gc8.glb")
+const EVO_MODEL: PackedScene = preload("res://art/vehicles/evo_vi_marlboro.glb")
 
 var throttle := 0.0
 var steering := 0.0
@@ -38,10 +40,19 @@ func _ready() -> void:
 func _build_car() -> void:
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = Vector3(1.85, 0.65, 4.1)
+    shape.size = Vector3(1.95, 0.95, 4.55)
     collision.shape = shape
-    collision.position.y = 0.65
+    collision.position.y = 0.5
     add_child(collision)
+
+    var model_scene: PackedScene = SUBARU_MODEL if player_id == 1 else EVO_MODEL
+    if model_scene != null:
+        var vehicle_model := model_scene.instantiate()
+        vehicle_model.name = "VehicleModel"
+        vehicle_model.position.y = -0.18
+        add_child(vehicle_model)
+        _collect_wheels(vehicle_model)
+        return
 
     body_mesh = MeshInstance3D.new()
     var body := BoxMesh.new()
@@ -80,6 +91,12 @@ func _build_car() -> void:
     front.position = Vector3(0, 0.8, -2.02)
     front.material_override = _material(Color(0.85, 0.9, 1.0), 0.18, 0.2)
     add_child(front)
+
+func _collect_wheels(node: Node) -> void:
+    if node is MeshInstance3D and node.name.begins_with("Independent rally tyre"):
+        wheel_nodes.append(node)
+    for child in node.get_children():
+        _collect_wheels(child)
 
 func _build_camera() -> void:
     camera_pivot = Node3D.new()
