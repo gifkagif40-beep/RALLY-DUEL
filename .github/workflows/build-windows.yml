@@ -10,6 +10,7 @@ on:
       - "scripts/**"
       - "art/**"
       - "export_presets.cfg"
+      - "installer/**"
       - ".github/workflows/build-windows.yml"
 
 permissions:
@@ -42,19 +43,51 @@ jobs:
           test -s build/RALLY-DUEL.exe
           test -s build/RALLY-DUEL.pck
 
-      - name: Package Windows game
+      - name: Package portable Windows build
         run: |
           cd build
           zip -9 RALLY-DUEL-Windows.zip RALLY-DUEL.exe RALLY-DUEL.pck
           ls -lah
 
-      - name: Upload Windows build
+      - name: Upload Windows game files
         uses: actions/upload-artifact@v4
         with:
-          name: RALLY-DUEL-Windows
+          name: RALLY-DUEL-game-files
           path: |
             build/RALLY-DUEL.exe
             build/RALLY-DUEL.pck
             build/RALLY-DUEL-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  create-installer:
+    needs: build-windows
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Download exported game files
+        uses: actions/download-artifact@v4
+        with:
+          name: RALLY-DUEL-game-files
+          path: payload
+
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+        shell: powershell
+
+      - name: Build setup executable
+        run: |
+          New-Item -ItemType Directory -Force -Path installer\output | Out-Null
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer\RALLY-DUEL.iss
+          if (!(Test-Path "installer\output\RALLY-DUEL-Setup.exe")) { throw "Installer was not created" }
+        shell: powershell
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: RALLY-DUEL-Installer
+          path: installer/output/RALLY-DUEL-Setup.exe
           if-no-files-found: error
           retention-days: 30
