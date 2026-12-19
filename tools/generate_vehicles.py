@@ -1,5 +1,6 @@
 import bpy
 import math
+import os
 from mathutils import Vector
 
 # RALLY DUEL low-poly rally vehicle generator.
@@ -158,12 +159,17 @@ def build_car(kind, origin):
     return root
 
 def export_vehicle(root, filepath):
+    filepath = os.path.abspath(filepath)
+    os.makedirs(os.path.dirname(filepath), exist_ok=True)
     bpy.ops.object.select_all(action="DESELECT")
     root.select_set(True)
     for child in root.children_recursive:
         child.select_set(True)
     bpy.context.view_layer.objects.active = root
     bpy.ops.export_scene.gltf(filepath=filepath, export_format="GLB", use_selection=True, export_apply=True)
+    if not os.path.isfile(filepath) or os.path.getsize(filepath) < 1024:
+        raise RuntimeError("GLB export missing or unexpectedly small: " + filepath)
+    print("Exported", filepath, os.path.getsize(filepath), "bytes")
 
 # Export each car separately at the origin so Godot can instance them independently.
 bpy.ops.object.select_all(action="SELECT")
