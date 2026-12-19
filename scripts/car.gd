@@ -162,7 +162,7 @@ func _drive(delta: float) -> void:
     var lateral_speed := velocity.dot(right)
     var grip := HANDBRAKE_GRIP if handbrake else GRIP
     velocity -= right * lateral_speed * clamp(grip * delta, 0.0, 1.0)
-    var speed_factor := clamp(abs(forward_speed) / 8.0, 0.0, 1.0)
+    var speed_factor: float = clampf(abs(forward_speed) / 8.0, 0.0, 1.0)
     rotate_y(-steering * STEER_RATE * speed_factor * delta * sign(forward_speed if abs(forward_speed) > 0.2 else 1.0))
     if velocity.length() > target_speed and throttle != 0.0:
         velocity = velocity.normalized() * target_speed
