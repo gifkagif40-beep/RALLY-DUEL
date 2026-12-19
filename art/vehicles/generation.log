@@ -1,59 +1,380 @@
 /home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
   m.use_nodes = True
-Traceback (most recent call last):
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py", line 1090, in execute
-    from .blender.exp import export as gltf2_blender_export
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py", line 17, in <module>
-    from . import gather as gltf2_blender_gather
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py", line 11, in <module>
-    from . import nodes as gltf2_blender_gather_nodes
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py", line 15, in <module>
-    from . import tree as gltf2_blender_gather_tree
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py", line 7, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-00:00.775  bpy.rna          | ERROR Python script error in EXPORT_SCENE_OT_gltf.execute
-Traceback (most recent call last):
-  File "/home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py", line 178, in <module>
-    export_vehicle(evo, "art/vehicles/evo_vi_marlboro.glb")
-    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py", line 169, in export_vehicle
-    bpy.ops.export_scene.gltf(filepath=filepath, export_format="GLB", use_selection=True, export_apply=True)
-    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/blender/scripts/modules/bpy/ops.py", line 109, in __call__
-    ret = _op_call(self.idname_py(), kw)
-RuntimeError: Error: Python: Traceback (most recent call last):
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py", line 1090, in execute
-    from .blender.exp import export as gltf2_blender_export
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py", line 17, in <module>
-    from . import gather as gltf2_blender_gather
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py", line 11, in <module>
-    from . import nodes as gltf2_blender_gather_nodes
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py", line 15, in <module>
-    from . import tree as gltf2_blender_gather_tree
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py", line 7, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-Location: /usr/lib/blender/scripts/modules/bpy/ops.py:109
+ERROR Draco mesh compression is not available because library could not be found at /usr/lib/blender/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+09:00:01 | INFO: Starting glTF 2.0 export
+09:00:01 | INFO: Extracting primitive: Cylinder.001
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.004
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.007
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.010
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.005
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.006
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.007
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.076
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.073
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.075
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.057
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.058
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.063
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.059
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.064
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.065
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.051
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.054
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.003
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.056
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.010
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.014
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.008
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.050
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.053
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.003
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.006
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.009
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.002
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.013
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.017
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.004
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.071
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.011
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.015
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.009
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.061
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.062
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.067
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.069
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.070
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.072
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.074
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.052
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.055
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.001
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.002
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.005
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.008
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.011
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.018
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.019
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.020
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.021
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.022
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.023
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.024
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.025
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.026
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.027
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.028
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.029
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.030
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.031
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.032
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.033
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.034
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.035
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.036
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.037
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.038
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.039
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.040
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.041
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.042
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.043
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.044
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.045
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.046
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.047
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.048
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.049
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.060
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.066
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.068
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Sphere
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Sphere.001
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Sphere.002
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Sphere.003
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.012
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.016
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Finished glTF 2.0 export in 0.13759136199951172 s
+/home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
 
-Error: Python: Traceback (most recent call last):
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py", line 1090, in execute
-    from .blender.exp import export as gltf2_blender_export
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py", line 17, in <module>
-    from . import gather as gltf2_blender_gather
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py", line 11, in <module>
-    from . import nodes as gltf2_blender_gather_nodes
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py", line 15, in <module>
-    from . import tree as gltf2_blender_gather_tree
-  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py", line 7, in <module>
-    import numpy as np
-ModuleNotFoundError: No module named 'numpy'
-Location: /usr/lib/blender/scripts/modules/bpy/ops.py:109
+Exported /home/runner/work/RALLY-DUEL/RALLY-DUEL/art/vehicles/evo_vi_marlboro.glb 335180 bytes
+09:00:01 | INFO: Starting glTF 2.0 export
+09:00:01 | INFO: Extracting primitive: Cylinder.014
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.017
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.020
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cylinder.023
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.081
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.082
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.083
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.146
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.143
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.145
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.127
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.130
+09:00:01 | INFO: Primitives created: 1
+09:00:01 | INFO: Extracting primitive: Cube.079
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.132
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.086
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.090
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.084
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.133
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.140
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.137
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.139
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.135
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.134
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.141
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.136
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.138
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.126
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.129
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.013
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.016
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.019
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.022
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.078
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.089
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.093
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.080
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.087
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.091
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.085
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.142
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.144
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.128
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.131
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.077
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.015
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.018
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.021
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cylinder.024
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.094
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.095
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.096
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.097
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.098
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.099
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.100
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.101
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.102
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.103
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.104
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.105
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.106
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.107
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.108
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.109
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.110
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.111
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.112
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.113
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.114
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.115
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.116
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.117
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.118
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.119
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.120
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.121
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.122
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.123
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.124
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.125
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Sphere.004
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Sphere.005
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Sphere.006
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Sphere.007
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.088
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Extracting primitive: Cube.092
+09:00:02 | INFO: Primitives created: 1
+09:00:02 | INFO: Finished glTF 2.0 export in 0.1218869686126709 s
+
+Exported /home/runner/work/RALLY-DUEL/RALLY-DUEL/art/vehicles/subaru_gc8.glb 314712 bytes
+RALLY DUEL vehicle GLBs exported
 Blender 5.0.1
 
 Blender quit
 Blender exit code: 0
-total 12K
-drwxr-xr-x 2 runner runner 4.0K Dec 19 08:58 .
-drwxr-xr-x 3 runner runner 4.0K Dec 19 08:58 ..
--rw-r--r-- 1 runner runner 3.6K Dec 19 08:58 generation.log
+total 664K
+drwxr-xr-x 2 runner runner 4.0K Dec 19 09:00 .
+drwxr-xr-x 3 runner runner 4.0K Dec 19 08:59 ..
+-rw-r--r-- 1 runner runner 328K Dec 19 09:00 evo_vi_marlboro.glb
+-rw-r--r-- 1 runner runner  17K Dec 19 09:00 generation.log
+-rw-r--r-- 1 runner runner 308K Dec 19 09:00 subaru_gc8.glb
