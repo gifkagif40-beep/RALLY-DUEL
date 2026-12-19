@@ -43,3 +43,10 @@ The current vehicle meshes are still procedural placeholders. Exact, production-
 4. Run the main scene.
 
 The project has not yet been launched and tested in the Godot editor in this environment. Treat this as an active prototype, not a verified release build.
+
+
+## Automatic 3D vehicle generation
+
+The repository includes a headless Blender pipeline. Run the **Generate rally vehicle models** workflow from the GitHub Actions tab (or push a change to `tools/generate_vehicles.py`). GitHub Actions installs Blender on its runner, generates the low-poly Evo VI Marlboro rally car and Subaru GC8, exports `art/vehicles/rally_duel_vehicles.glb`, and commits the asset.
+
+The generated models are a first procedural art pass and still need visual inspection in Godot/Blender before being treated as final production assets.
