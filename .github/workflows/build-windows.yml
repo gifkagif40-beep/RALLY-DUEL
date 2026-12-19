@@ -27,6 +27,15 @@ jobs:
       - name: Import project resources
         run: godot --headless --path . --editor --quit
 
+      - name: Install Godot export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/godot-templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          ls -lah "$HOME/.local/share/godot/export_templates/4.3.stable"
+
       - name: Export Windows executable
         id: export
         continue-on-error: true
