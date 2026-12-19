@@ -17,6 +17,11 @@ var socket := WebSocketPeer.new()
 var socket_active := false
 var send_timer := 0.0
 var request_action := ""
+var selected_vehicle_id := 1
+var track_points: Array[Vector3] = []
+var menu_root: Control
+var car_select: OptionButton
+var invite_button: Button
 
 func _ready() -> void:
     randomize()
@@ -27,7 +32,7 @@ func _ready() -> void:
     http = HTTPRequest.new()
     add_child(http)
     http.request_completed.connect(_on_http_completed)
-    _spawn_player(1)
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _setup_input() -> void:
     _add_key("accelerate", KEY_W)
@@ -71,86 +76,120 @@ func _setup_environment() -> void:
 
 func _build_winter_track() -> void:
     track_root = Node3D.new()
-    track_root.name = "WinterForestRally"
+    track_root.name = "LongForestGravelStage"
     add_child(track_root)
 
     var ground := StaticBody3D.new()
     var ground_mesh := MeshInstance3D.new()
     var plane := PlaneMesh.new()
-    plane.size = Vector2(320, 320)
+    plane.size = Vector2(600, 3400)
     ground_mesh.mesh = plane
-    var snow := StandardMaterial3D.new()
-    snow.albedo_color = Color(0.78, 0.85, 0.92)
-    snow.roughness = 0.96
-    snow.uv1_scale = Vector3(24, 24, 1)
-    ground_mesh.material_override = snow
+    ground_mesh.position.y = -0.55
+    var forest_floor := StandardMaterial3D.new()
+    forest_floor.albedo_color = Color(0.16, 0.21, 0.15)
+    forest_floor.roughness = 1.0
+    forest_floor.uv1_scale = Vector3(90, 90, 1)
+    ground_mesh.material_override = forest_floor
     ground.add_child(ground_mesh)
     var ground_shape := CollisionShape3D.new()
     var ground_box := BoxShape3D.new()
-    ground_box.size = Vector3(320, 0.6, 320)
+    ground_box.size = Vector3(600, 1.0, 3400)
     ground_shape.shape = ground_box
-    ground_shape.position.y = -0.35
+    ground_shape.position.y = -0.55
     ground.add_child(ground_shape)
     track_root.add_child(ground)
 
-    var points := _track_points()
-    for i in range(points.size() - 1):
-        var a: Vector3 = points[i]
-        var b: Vector3 = points[i + 1]
+    track_points = _track_points()
+    for i in range(track_points.size() - 1):
+        var a: Vector3 = track_points[i]
+        var b: Vector3 = track_points[i + 1]
         var center := (a + b) * 0.5
-        var length := a.distance_to(b) + 1.0
-        var yaw := atan2(-(b.x - a.x), -(b.z - a.z))
+        var length := a.distance_to(b) + 0.35
+        var direction := (b - a).normalized()
+        var yaw := atan2(-direction.x, -direction.z)
         _add_track_segment(center, length, yaw)
-        _add_snow_edge(center, length, yaw, -6.5)
-        _add_snow_edge(center, length, yaw, 6.5)
-        if i % 2 == 0:
-            _add_rally_marker(center, yaw)
 
-    _scatter_pines(points, 125)
-    _add_start_gate(points[points.size() - 1])
-    _add_finish_gate(points[0])
+    _scatter_pines(track_points, 760)
+    _add_start_gate(track_points[0])
+    _add_finish_gate(track_points[track_points.size() - 1])
 
 func _track_points() -> Array[Vector3]:
     var result: Array[Vector3] = []
-    for i in range(81):
-        var t := float(i) / 80.0
-        var z := 128.0 - t * 256.0
-        var x := sin(t * PI * 2.8) * 25.0 + sin(t * PI * 6.0) * 7.0 + sin(t * PI * 11.0) * 2.2
+    for i in range(281):
+        var t := float(i) / 280.0
+        var z := 1400.0 - t * 2800.0
+        var x := sin(t * PI * 2.8) * 58.0 + sin(t * PI * 8.5) * 22.0 + sin(t * PI * 19.0) * 8.0
         result.append(Vector3(x, 0.0, z))
     return result
 
 func _add_track_segment(center: Vector3, length: float, yaw: float) -> void:
     var road := StaticBody3D.new()
-    road.position = center + Vector3(0, 0.06, 0)
+    road.position = center + Vector3(0, 0.02, 0)
     road.rotation.y = yaw
+
     var mesh := MeshInstance3D.new()
     var road_mesh := BoxMesh.new()
-    road_mesh.size = Vector3(11.5, 0.16, length)
+    road_mesh.size = Vector3(9.2, 0.18, length)
     mesh.mesh = road_mesh
-    var asphalt := StandardMaterial3D.new()
-    asphalt.albedo_color = Color(0.31, 0.38, 0.45)
-    asphalt.roughness = 0.88
-    asphalt.metallic = 0.02
-    mesh.material_override = asphalt
+    var dirt := StandardMaterial3D.new()
+    dirt.albedo_color = Color(0.29, 0.25, 0.18)
+    dirt.roughness = 1.0
+    dirt.uv1_scale = Vector3(0.7, 0.7, 1)
+    mesh.material_override = dirt
     road.add_child(mesh)
+
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = Vector3(11.5, 0.22, length)
+    shape.size = Vector3(9.2, 0.22, length)
     collision.shape = shape
     road.add_child(collision)
-    track_root.add_child(road)
 
     for side in [-1.0, 1.0]:
-        var track := MeshInstance3D.new()
-        var track_mesh := BoxMesh.new()
-        track_mesh.size = Vector3(0.58, 0.012, length * 0.88)
-        track.mesh = track_mesh
-        track.position = Vector3(side * 1.55, 0.095, 0)
-        var tire_snow := StandardMaterial3D.new()
-        tire_snow.albedo_color = Color(0.22, 0.29, 0.36)
-        tire_snow.roughness = 1.0
-        track.material_override = tire_snow
-        road.add_child(track)
+        var rut := MeshInstance3D.new()
+        var rut_mesh := BoxMesh.new()
+        rut_mesh.size = Vector3(0.48, 0.014, length * 0.9)
+        rut.mesh = rut_mesh
+        rut.position = Vector3(side * 1.35, 0.101, 0)
+        var rut_material := StandardMaterial3D.new()
+        rut_material.albedo_color = Color(0.17, 0.15, 0.12)
+        rut_material.roughness = 1.0
+        rut.material_override = rut_material
+        road.add_child(rut)
+    track_root.add_child(road)
+
+func _scatter_pines(points: Array[Vector3], count: int) -> void:
+    var wood := _mat(Color(0.22, 0.14, 0.085), 1.0)
+    var pine_a := _mat(Color(0.035, 0.12, 0.075), 1.0)
+    var pine_b := _mat(Color(0.055, 0.17, 0.095), 1.0)
+    for i in range(count):
+        var index := randi_range(2, points.size() - 3)
+        var tangent := (points[index + 1] - points[index - 1]).normalized()
+        var side_vector := Vector3(-tangent.z, 0, tangent.x)
+        var side := -1.0 if i % 2 == 0 else 1.0
+        var pos: Vector3 = points[index] + side_vector * side * randf_range(15.0, 88.0)
+        pos += tangent * randf_range(-7.0, 7.0)
+
+        var trunk := MeshInstance3D.new()
+        var trunk_mesh := CylinderMesh.new()
+        trunk_mesh.top_radius = 0.12
+        trunk_mesh.bottom_radius = 0.24
+        trunk_mesh.height = randf_range(4.0, 7.0)
+        trunk.mesh = trunk_mesh
+        trunk.position = pos + Vector3(0, trunk_mesh.height * 0.5, 0)
+        trunk.material_override = wood
+        track_root.add_child(trunk)
+
+        var crown_height := randf_range(7.0, 11.0)
+        for tier in range(3):
+            var crown := MeshInstance3D.new()
+            var cone := CylinderMesh.new()
+            cone.top_radius = 0.0
+            cone.bottom_radius = 2.8 - tier * 0.48
+            cone.height = crown_height * 0.55
+            crown.mesh = cone
+            crown.position = pos + Vector3(0, trunk_mesh.height + tier * crown_height * 0.22 + crown_height * 0.16, 0)
+            crown.material_override = pine_a if tier % 2 == 0 else pine_b
+            track_root.add_child(crown)
 
 func _add_snow_edge(center: Vector3, length: float, yaw: float, offset: float) -> void:
     var bank := StaticBody3D.new()
@@ -273,58 +312,115 @@ func _mat(color: Color, roughness: float) -> StandardMaterial3D:
 func _build_ui() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
-    var root := Control.new()
-    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    layer.add_child(root)
+    menu_root = Control.new()
+    menu_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(menu_root)
 
-    var title := Label.new()
-    title.text = "RALLY DUEL  /  WINTER STAGE"
-    title.position = Vector2(34, 24)
-    title.add_theme_font_size_override("font_size", 30)
-    title.add_theme_color_override("font_color", Color(0.93, 0.97, 1))
-    root.add_child(title)
-
-    var help := Label.new()
-    help.text = "WASD — DRIVE     SPACE — HANDBRAKE     C — CAMERA     MOUSE — LOOK"
-    help.position = Vector2(36, 68)
-    help.add_theme_font_size_override("font_size", 14)
-    help.add_theme_color_override("font_color", Color(0.78, 0.87, 0.96))
-    root.add_child(help)
+    var background := ColorRect.new()
+    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    background.color = Color(0.025, 0.035, 0.03, 0.94)
+    menu_root.add_child(background)
 
     lobby_panel = PanelContainer.new()
-    lobby_panel.position = Vector2(34, 120)
-    lobby_panel.custom_minimum_size = Vector2(320, 235)
-    root.add_child(lobby_panel)
+    lobby_panel.set_anchors_preset(Control.PRESET_CENTER)
+    lobby_panel.offset_left = -320
+    lobby_panel.offset_top = -285
+    lobby_panel.offset_right = 320
+    lobby_panel.offset_bottom = 285
+    lobby_panel.custom_minimum_size = Vector2(640, 570)
+    menu_root.add_child(lobby_panel)
+
     var vbox := VBoxContainer.new()
-    vbox.add_theme_constant_override("separation", 10)
+    vbox.add_theme_constant_override("separation", 13)
     lobby_panel.add_child(vbox)
 
-    var lobby_title := Label.new()
-    lobby_title.text = "ONLINE RACE  •  2 DRIVERS"
-    lobby_title.add_theme_font_size_override("font_size", 17)
-    vbox.add_child(lobby_title)
+    var title := Label.new()
+    title.text = "RALLY DUEL"
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 42)
+    title.add_theme_color_override("font_color", Color(0.93, 0.96, 0.88))
+    vbox.add_child(title)
 
-    code_input = LineEdit.new()
-    code_input.placeholder_text = "ROOM CODE"
-    code_input.max_length = 6
-    vbox.add_child(code_input)
+    var subtitle := Label.new()
+    subtitle.text = "FOREST GRAVEL RALLY  /  TWO DRIVERS"
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.add_theme_font_size_override("font_size", 15)
+    subtitle.add_theme_color_override("font_color", Color(0.67, 0.76, 0.65))
+    vbox.add_child(subtitle)
+
+    var select_label := Label.new()
+    select_label.text = "CHOOSE YOUR CAR"
+    select_label.add_theme_font_size_override("font_size", 17)
+    vbox.add_child(select_label)
+
+    car_select = OptionButton.new()
+    car_select.custom_minimum_size.y = 46
+    car_select.add_item("SUBARU IMPREZA WRX STI GC8", 1)
+    car_select.add_item("MITSUBISHI LANCER EVOLUTION VI WRC", 2)
+    car_select.select(0)
+    car_select.item_selected.connect(_on_vehicle_selected)
+    vbox.add_child(car_select)
+
+    var solo_button := Button.new()
+    solo_button.text = "START SOLO RACE"
+    solo_button.custom_minimum_size.y = 52
+    solo_button.pressed.connect(_start_solo)
+    vbox.add_child(solo_button)
+
+    var divider_label := Label.new()
+    divider_label.text = "— INVITE A FRIEND —"
+    divider_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    divider_label.add_theme_color_override("font_color", Color(0.72, 0.78, 0.68))
+    vbox.add_child(divider_label)
 
     var host_button := Button.new()
-    host_button.text = "CREATE ROOM"
-    host_button.custom_minimum_size.y = 42
+    host_button.text = "CREATE PRIVATE ROOM"
+    host_button.custom_minimum_size.y = 46
     host_button.pressed.connect(_create_room)
     vbox.add_child(host_button)
 
+    code_input = LineEdit.new()
+    code_input.placeholder_text = "ENTER FRIEND'S 6-CHARACTER CODE"
+    code_input.max_length = 6
+    code_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+    vbox.add_child(code_input)
+
     var join_button := Button.new()
-    join_button.text = "JOIN WITH CODE"
-    join_button.custom_minimum_size.y = 42
+    join_button.text = "JOIN FRIEND'S ROOM"
+    join_button.custom_minimum_size.y = 46
     join_button.pressed.connect(_join_room)
     vbox.add_child(join_button)
 
+    invite_button = Button.new()
+    invite_button.text = "COPY INVITE CODE"
+    invite_button.custom_minimum_size.y = 40
+    invite_button.disabled = true
+    invite_button.pressed.connect(_copy_invite_code)
+    vbox.add_child(invite_button)
+
     status_label = Label.new()
-    status_label.text = "Winter practice • Cloud room service ready"
+    status_label.text = "WASD — DRIVE   •   MOUSE — CAMERA   •   SPACE — HANDBRAKE"
+    status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    status_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.75))
     vbox.add_child(status_label)
+
+func _on_vehicle_selected(index: int) -> void:
+    selected_vehicle_id = car_select.get_item_id(index)
+
+func _start_solo() -> void:
+    if local_car != null:
+        return
+    local_driver_id = 1
+    remote_driver_id = 2
+    _spawn_player(local_driver_id, selected_vehicle_id)
+    lobby_panel.visible = false
+    status_label.text = "SOLO PRACTICE  •  WASD DRIVE  •  MOUSE LOOK"
+
+func _copy_invite_code() -> void:
+    if code_input.text.length() == 6:
+        DisplayServer.clipboard_set("RALLY DUEL room code: " + code_input.text)
+        status_label.text = "Invite code copied. Send it to your friend!"
 
 func _create_room() -> void:
     if http.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
@@ -402,8 +498,9 @@ func _handle_network_packet(packet: Dictionary) -> void:
         local_car = null
         local_driver_id = int(packet.get("player", 1))
         remote_driver_id = 2 if local_driver_id == 1 else 1
-        _spawn_player(local_driver_id)
-        _spawn_player(remote_driver_id)
+        _spawn_player(local_driver_id, selected_vehicle_id)
+        _spawn_player(remote_driver_id, 2 if selected_vehicle_id == 1 else 1)
+        lobby_panel.visible = false
         status_label.text = "ROOM " + code_input.text + " • You are DRIVER " + str(local_driver_id) + " • Waiting for friend"
     elif kind == "player_joined":
         status_label.text = "Friend connected • Race ready!"
@@ -416,9 +513,38 @@ func _handle_network_packet(packet: Dictionary) -> void:
         var v: Array = packet.get("velocity", [0, 0, 0])
         if not cars.has(remote_driver_id):
             _spawn_player(remote_driver_id)
+        var remote_vehicle := int(packet.get("vehicle", 2 if remote_driver_id == 2 else 1))
         var remote: RallyCar = cars[remote_driver_id]
+        if remote.vehicle_id != remote_vehicle:
+            remote.queue_free()
+            cars.erase(remote_driver_id)
+            _spawn_player(remote_driver_id, remote_vehicle)
+            remote = cars[remote_driver_id]
         remote.apply_remote_state(Vector3(p[0], p[1], p[2]), Vector3(r[0], r[1], r[2]), Vector3(v[0], v[1], v[2]))
 
+func _spawn_player(id: int, chosen_vehicle_id: int = -1) -> void:
+    if cars.has(id):
+        return
+    var car := CAR_SCRIPT.new() as RallyCar
+    car.name = "Driver_%d" % id
+    car.player_id = id
+    car.vehicle_id = chosen_vehicle_id if chosen_vehicle_id > 0 else (1 if id == 1 else 2)
+    car.paint = Color(0.035, 0.22, 0.9) if car.vehicle_id == 1 else Color(0.88, 0.045, 0.025)
+
+    var direction := (track_points[1] - track_points[0]).normalized()
+    var yaw := atan2(-direction.x, -direction.z)
+    var right := Vector3(cos(yaw), 0, -sin(yaw))
+    var lateral_offset := -1.8 if id == 1 else 1.8
+    car.position = track_points[0] + right * lateral_offset + Vector3(0, 1.25, 0)
+    car.rotation.y = yaw
+    car.set_multiplayer_authority(multiplayer.get_unique_id() if id == local_driver_id else 999999)
+    add_child(car)
+    cars[id] = car
+    if id == local_driver_id:
+        local_car = car
+        car.camera.current = true
+    else:
+        car.camera.current = false
 func _spawn_player(id: int) -> void:
     if cars.has(id):
         return
