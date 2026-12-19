@@ -1,0 +1,59 @@
+/home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+Traceback (most recent call last):
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py", line 1090, in execute
+    from .blender.exp import export as gltf2_blender_export
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py", line 17, in <module>
+    from . import gather as gltf2_blender_gather
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py", line 11, in <module>
+    from . import nodes as gltf2_blender_gather_nodes
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py", line 15, in <module>
+    from . import tree as gltf2_blender_gather_tree
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py", line 7, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+00:00.775  bpy.rna          | ERROR Python script error in EXPORT_SCENE_OT_gltf.execute
+Traceback (most recent call last):
+  File "/home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py", line 178, in <module>
+    export_vehicle(evo, "art/vehicles/evo_vi_marlboro.glb")
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/RALLY-DUEL/RALLY-DUEL/tools/generate_vehicles.py", line 169, in export_vehicle
+    bpy.ops.export_scene.gltf(filepath=filepath, export_format="GLB", use_selection=True, export_apply=True)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/blender/scripts/modules/bpy/ops.py", line 109, in __call__
+    ret = _op_call(self.idname_py(), kw)
+RuntimeError: Error: Python: Traceback (most recent call last):
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py", line 1090, in execute
+    from .blender.exp import export as gltf2_blender_export
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py", line 17, in <module>
+    from . import gather as gltf2_blender_gather
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py", line 11, in <module>
+    from . import nodes as gltf2_blender_gather_nodes
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py", line 15, in <module>
+    from . import tree as gltf2_blender_gather_tree
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py", line 7, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+Location: /usr/lib/blender/scripts/modules/bpy/ops.py:109
+
+Error: Python: Traceback (most recent call last):
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/__init__.py", line 1090, in execute
+    from .blender.exp import export as gltf2_blender_export
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/export.py", line 17, in <module>
+    from . import gather as gltf2_blender_gather
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/gather.py", line 11, in <module>
+    from . import nodes as gltf2_blender_gather_nodes
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/nodes.py", line 15, in <module>
+    from . import tree as gltf2_blender_gather_tree
+  File "/usr/lib/blender/scripts/addons_core/io_scene_gltf2/blender/exp/tree.py", line 7, in <module>
+    import numpy as np
+ModuleNotFoundError: No module named 'numpy'
+Location: /usr/lib/blender/scripts/modules/bpy/ops.py:109
+Blender 5.0.1
+
+Blender quit
+Blender exit code: 0
+total 12K
+drwxr-xr-x 2 runner runner 4.0K Dec 19 08:58 .
+drwxr-xr-x 3 runner runner 4.0K Dec 19 08:58 ..
+-rw-r--r-- 1 runner runner 3.6K Dec 19 08:58 generation.log
