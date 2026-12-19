@@ -3,6 +3,7 @@ class_name RallyCar
 
 @export var paint: Color = Color(0.08, 0.22, 0.85)
 @export var player_id: int = 1
+@export var vehicle_id: int = 1
 
 const ACCELERATION := 25.0
 const MAX_SPEED := 42.0
@@ -45,11 +46,12 @@ func _build_car() -> void:
     collision.position.y = 0.5
     add_child(collision)
 
-    var model_scene: PackedScene = SUBARU_MODEL if player_id == 1 else EVO_MODEL
+    var model_scene: PackedScene = SUBARU_MODEL if vehicle_id == 1 else EVO_MODEL
     if model_scene != null:
         var vehicle_model := model_scene.instantiate()
         vehicle_model.name = "VehicleModel"
         vehicle_model.position.y = -0.18
+        vehicle_model.rotation.y = PI
         add_child(vehicle_model)
         _collect_wheels(vehicle_model)
         return
@@ -100,13 +102,13 @@ func _collect_wheels(node: Node) -> void:
 
 func _build_camera() -> void:
     camera_pivot = Node3D.new()
-    camera_pivot.position = Vector3(0, 1.5, 0)
+    camera_pivot.position = Vector3(0, 1.35, 0)
     add_child(camera_pivot)
     camera = Camera3D.new()
-    camera.position = Vector3(0, 3.8, 8.5)
-    camera.fov = 78.0
+    camera.position = Vector3(0, 4.2, 10.5)
+    camera.fov = 76.0
     camera_pivot.add_child(camera)
-    camera.look_at(global_position + Vector3(0, 0.8, -5.0), Vector3.UP)
+    camera.look_at(camera_pivot.to_global(Vector3(0, 0.55, -8.0)), Vector3.UP)
 
 func _material(color: Color, roughness: float, metallic: float) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -119,17 +121,18 @@ func _unhandled_input(event: InputEvent) -> void:
     if not is_multiplayer_authority():
         return
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        camera_yaw -= event.relative.x * 0.003
-        camera_pitch = clamp(camera_pitch - event.relative.y * 0.0025, -0.85, 0.35)
+        camera_yaw -= event.relative.x * 0.0035
+        camera_pitch = clamp(camera_pitch - event.relative.y * 0.0028, -0.75, 0.22)
     if event is InputEventKey and event.pressed and not event.echo:
         if event.keycode == KEY_C:
             first_person = not first_person
-            camera.position = Vector3(0, 1.15, 0.25) if first_person else Vector3(0, 3.8, 8.5)
-            camera.fov = 88.0 if first_person else 78.0
+            camera.position = Vector3(0, 1.25, 0.15) if first_person else Vector3(0, 4.2, 10.5)
+            camera.fov = 88.0 if first_person else 76.0
         elif event.keycode == KEY_ESCAPE:
             Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-    if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if event is InputEventMouseButton and event.pressed:
+        if event.button_index == MOUSE_BUTTON_LEFT or event.button_index == MOUSE_BUTTON_RIGHT:
+            Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func _physics_process(delta: float) -> void:
     if is_multiplayer_authority():
@@ -143,7 +146,7 @@ func _physics_process(delta: float) -> void:
         camera_pivot.rotation.y = camera_yaw
         camera_pivot.rotation.x = camera_pitch
     for wheel in wheel_nodes:
-        wheel.rotate_x(-velocity.length() * delta * 0.12)
+        wheel.rotate_x(-velocity.dot(-global_transform.basis.z) * delta / 0.43)
 
 func _read_controls() -> void:
     throttle = Input.get_axis("brake", "accelerate")
@@ -163,7 +166,7 @@ func _drive(delta: float) -> void:
     var grip := HANDBRAKE_GRIP if handbrake else GRIP
     velocity -= right * lateral_speed * clamp(grip * delta, 0.0, 1.0)
     var speed_factor: float = clampf(abs(forward_speed) / 8.0, 0.0, 1.0)
-    rotate_y(-steering * STEER_RATE * speed_factor * delta * sign(forward_speed if abs(forward_speed) > 0.2 else 1.0))
+    rotate_y(steering * STEER_RATE * speed_factor * delta * sign(forward_speed if abs(forward_speed) > 0.2 else 1.0))
     if velocity.length() > target_speed and throttle != 0.0:
         velocity = velocity.normalized() * target_speed
     velocity.y -= 22.0 * delta
