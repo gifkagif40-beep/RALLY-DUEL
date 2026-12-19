@@ -39,6 +39,7 @@ jobs:
           result=${PIPESTATUS[0]}
           echo "Blender exit code: $result" | tee -a art/vehicles/generation.log
           ls -lah art/vehicles | tee -a art/vehicles/generation.log
+          if [ "$result" -eq 0 ]; then rm -f art/vehicles/generation.log; fi
           exit $result
 
       - name: Commit generated assets and diagnostic log
@@ -46,7 +47,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f art/vehicles/
+          git add -A -f art/vehicles/
           git status --short
           git commit -m "Add generated rally vehicle assets and build log" || echo "No changes to commit"
           git push
