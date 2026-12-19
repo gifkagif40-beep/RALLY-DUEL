@@ -143,7 +143,7 @@ func _near_road(p: Vector3, points: Array[Vector3]) -> bool:
 
 func _add_road_edge(center: Vector3, length: float, yaw: float, offset: float) -> void:
     var barrier := StaticBody3D.new()
-    barrier.position = center + Vector3(sin(yaw) * offset, 0.55, cos(yaw) * offset)
+    barrier.position = center + Vector3(cos(yaw) * offset, 0.55, -sin(yaw) * offset)
     barrier.rotation.y = yaw
     var mesh := MeshInstance3D.new()
     var shape_mesh := BoxMesh.new()
