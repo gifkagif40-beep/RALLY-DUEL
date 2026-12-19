@@ -50,7 +50,8 @@ jobs:
           git add -A -f art/vehicles/
           git status --short
           git commit -m "Add generated rally vehicle assets and build log" || echo "No changes to commit"
-          git push
+          git pull --rebase origin main
+          git push origin HEAD:main
 
       - name: Fail if vehicle export failed
         if: steps.generate.outcome == 'failure'
