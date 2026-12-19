@@ -455,7 +455,11 @@ func _on_http_completed(result: int, response_code: int, headers: PackedStringAr
         return
     code_input.text = str(parsed.get("code", ""))
     invite_button.disabled = request_action != "create"
-    status_label.text = "Room code: " + code_input.text + " • Copy it and send it to your friend."
+    if request_action == "create":
+        DisplayServer.clipboard_set("RALLY DUEL room code: " + code_input.text)
+        status_label.text = "Invite code copied: " + code_input.text + " • Send it to your friend."
+    else:
+        status_label.text = "Joining room " + code_input.text + "..."
     _connect_room(str(parsed.get("websocket", "")))
 
 func _connect_room(url: String) -> void:
