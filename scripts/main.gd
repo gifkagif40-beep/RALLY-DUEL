@@ -54,18 +54,18 @@ func _setup_environment() -> void:
     env.background_mode = Environment.BG_SKY
     env.sky = Sky.new()
     var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.13, 0.2, 0.32)
-    sky_mat.sky_horizon_color = Color(0.66, 0.76, 0.88)
+    sky_mat.sky_top_color = Color(0.075, 0.12, 0.09)
+    sky_mat.sky_horizon_color = Color(0.42, 0.53, 0.43)
     sky_mat.ground_bottom_color = Color(0.42, 0.49, 0.58)
     sky_mat.ground_horizon_color = Color(0.75, 0.82, 0.9)
     env.sky.sky_material = sky_mat
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.63, 0.72, 0.86)
+    env.ambient_light_color = Color(0.56, 0.64, 0.53)
     env.ambient_light_energy = 0.85
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.fog_enabled = true
-    env.fog_light_color = Color(0.72, 0.8, 0.9)
-    env.fog_density = 0.0018
+    env.fog_light_color = Color(0.48, 0.56, 0.46)
+    env.fog_density = 0.0011
     world.environment = env
     add_child(world)
     var sun := DirectionalLight3D.new()
@@ -450,11 +450,12 @@ func _on_http_completed(result: int, response_code: int, headers: PackedStringAr
         status_label.text = "Network request failed."
         return
     var parsed = JSON.parse_string(body.get_string_from_utf8())
-    if typeof(parsed) != TYPE_DICTIONARY or not parsed.get("ok", false):
+    if response_code < 200 or response_code >= 300 or typeof(parsed) != TYPE_DICTIONARY or not parsed.get("ok", false):
         status_label.text = parsed.get("error", "Room request failed.") if typeof(parsed) == TYPE_DICTIONARY else "Invalid server response."
         return
     code_input.text = str(parsed.get("code", ""))
-    status_label.text = "Room code: " + code_input.text + " • Connecting..."
+    invite_button.disabled = request_action != "create"
+    status_label.text = "Room code: " + code_input.text + " • Copy it and send it to your friend."
     _connect_room(str(parsed.get("websocket", "")))
 
 func _connect_room(url: String) -> void:
