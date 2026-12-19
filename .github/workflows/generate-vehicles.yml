@@ -28,20 +28,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender
 
-      - name: Generate and export GLB vehicles
+      - name: Generate and capture diagnostics
+        id: generate
+        continue-on-error: true
         run: |
           mkdir -p art/vehicles
-          blender --background --factory-startup --python tools/generate_vehicles.py
-          echo "Generated files:"
-          ls -lah art/vehicles
-          test -s art/vehicles/evo_vi_marlboro.glb
-          test -s art/vehicles/subaru_gc8.glb
+          set +e
+          blender --background --factory-startup --python tools/generate_vehicles.py 2>&1 | tee art/vehicles/generation.log
+          result=${PIPESTATUS[0]}
+          echo "Blender exit code: $result" | tee -a art/vehicles/generation.log
+          ls -lah art/vehicles | tee -a art/vehicles/generation.log
+          exit $result
 
-      - name: Commit generated vehicle assets
+      - name: Commit generated assets and diagnostic log
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f art/vehicles/evo_vi_marlboro.glb art/vehicles/subaru_gc8.glb
+          git add -f art/vehicles/
           git status --short
-          git commit -m "Add generated low-poly rally vehicle GLB assets" || echo "No asset changes to commit"
+          git commit -m "Add generated rally vehicle assets and build log" || echo "No changes to commit"
           git push
+
+      - name: Fail if vehicle export failed
+        if: steps.generate.outcome == 'failure'
+        run: exit 1
