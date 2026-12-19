@@ -482,7 +482,8 @@ func _process(delta: float) -> void:
                     "type": "state",
                     "position": [local_car.global_position.x, local_car.global_position.y, local_car.global_position.z],
                     "rotation": [local_car.global_rotation.x, local_car.global_rotation.y, local_car.global_rotation.z],
-                    "velocity": [local_car.velocity.x, local_car.velocity.y, local_car.velocity.z]
+                    "velocity": [local_car.velocity.x, local_car.velocity.y, local_car.velocity.z],
+                    "vehicle": local_car.vehicle_id
                 }
                 socket.send_text(JSON.stringify(state_packet))
         elif state == WebSocketPeer.STATE_CLOSED:
@@ -537,22 +538,6 @@ func _spawn_player(id: int, chosen_vehicle_id: int = -1) -> void:
     var lateral_offset := -1.8 if id == 1 else 1.8
     car.position = track_points[0] + right * lateral_offset + Vector3(0, 1.25, 0)
     car.rotation.y = yaw
-    car.set_multiplayer_authority(multiplayer.get_unique_id() if id == local_driver_id else 999999)
-    add_child(car)
-    cars[id] = car
-    if id == local_driver_id:
-        local_car = car
-        car.camera.current = true
-    else:
-        car.camera.current = false
-func _spawn_player(id: int) -> void:
-    if cars.has(id):
-        return
-    var car := CAR_SCRIPT.new() as RallyCar
-    car.name = "Driver_%d" % id
-    car.player_id = id
-    car.paint = Color(0.035, 0.22, 0.9) if id == 1 else Color(0.88, 0.045, 0.025)
-    car.position = Vector3(-2.0 if id == 1 else 2.0, 1.2, 116.0)
     car.set_multiplayer_authority(multiplayer.get_unique_id() if id == local_driver_id else 999999)
     add_child(car)
     cars[id] = car
