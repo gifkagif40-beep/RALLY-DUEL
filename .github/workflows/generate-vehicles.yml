@@ -1,0 +1,34 @@
+name: Generate rally vehicle models
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/generate_vehicles.py"
+      - ".github/workflows/generate-vehicles.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Generate and export GLB vehicles
+        run: |
+          mkdir -p art/vehicles
+          blender --background --factory-startup --python tools/generate_vehicles.py
+
+      - name: Commit generated vehicle asset
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Generate low-poly rally vehicle GLB assets"
+          file_pattern: "art/vehicles/*.glb"
