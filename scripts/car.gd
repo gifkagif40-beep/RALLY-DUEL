@@ -22,6 +22,9 @@ var body_mesh: MeshInstance3D
 var camera_pivot: Node3D
 var camera: Camera3D
 var wheel_nodes: Array[Node3D] = []
+var remote_target_position := Vector3.ZERO
+var remote_target_rotation := Vector3.ZERO
+var remote_target_velocity := Vector3.ZERO
 
 func _ready() -> void:
     _build_car()
@@ -115,12 +118,10 @@ func _physics_process(delta: float) -> void:
     if is_multiplayer_authority():
         _read_controls()
         _drive(delta)
-        sync_timer += delta
-        if sync_timer >= 0.05 and multiplayer.multiplayer_peer != null:
-            sync_timer = 0.0
-            sync_state.rpc(global_position, global_rotation, velocity)
     else:
-        return
+        global_position = global_position.lerp(remote_target_position, clamp(delta * 12.0, 0.0, 1.0))
+        global_rotation = global_rotation.lerp(remote_target_rotation, clamp(delta * 12.0, 0.0, 1.0))
+        velocity = remote_target_velocity
     if camera_pivot:
         camera_pivot.rotation.y = camera_yaw
         camera_pivot.rotation.x = camera_pitch
@@ -151,10 +152,9 @@ func _drive(delta: float) -> void:
     velocity.y -= 22.0 * delta
     move_and_slide()
 
-@rpc("any_peer", "call_remote", "unreliable")
-func sync_state(pos: Vector3, rot: Vector3, vel: Vector3) -> void:
+func apply_remote_state(pos: Vector3, rot: Vector3, vel: Vector3) -> void:
     if is_multiplayer_authority():
         return
-    global_position = global_position.lerp(pos, 0.55)
-    global_rotation = global_rotation.lerp(rot, 0.55)
-    velocity = vel
+    remote_target_position = pos
+    remote_target_rotation = rot
+    remote_target_velocity = vel
