@@ -25,6 +25,7 @@ var body_mesh: MeshInstance3D
 var camera_pivot: Node3D
 var camera: Camera3D
 var wheel_nodes: Array[Node3D] = []
+var front_wheel_nodes: Array[Node3D] = []
 var remote_target_position := Vector3.ZERO
 var remote_target_rotation := Vector3.ZERO
 var remote_target_velocity := Vector3.ZERO
@@ -95,8 +96,10 @@ func _build_car() -> void:
     add_child(front)
 
 func _collect_wheels(node: Node) -> void:
-    if node is MeshInstance3D and node.name.begins_with("Independent rally tyre"):
+    if node is Node3D and node.name.begins_with("Wheel_"):
         wheel_nodes.append(node)
+        if node.name.begins_with("Wheel_Front"):
+            front_wheel_nodes.append(node)
     for child in node.get_children():
         _collect_wheels(child)
 
@@ -145,8 +148,11 @@ func _physics_process(delta: float) -> void:
     if camera_pivot:
         camera_pivot.rotation.y = camera_yaw
         camera_pivot.rotation.x = camera_pitch
+    var forward_speed := velocity.dot(-global_transform.basis.z)
     for wheel in wheel_nodes:
-        wheel.rotate_x(-velocity.dot(-global_transform.basis.z) * delta / 0.43)
+        wheel.rotate_x(-forward_speed * delta / 0.43)
+    for wheel in front_wheel_nodes:
+        wheel.rotation.y = -steering * 0.34
 
 func _read_controls() -> void:
     throttle = Input.get_axis("brake", "accelerate")
