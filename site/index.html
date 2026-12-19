@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d12">
+<meta name="description" content="RALLY DUEL — скачай актуальную версию сетевой раллийной игры для Windows.">
+<title>RALLY DUEL — Скачать игру</title>
+<style>
+:root{color-scheme:dark;--bg:#090d12;--panel:#111923;--line:#263443;--muted:#9aabba;--white:#f4f7fa;--lime:#d8ff3e;--cyan:#62d9e8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Segoe UI,Arial,sans-serif;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 0 56%,rgba(98,217,232,.045) 56.1% 56.4%,transparent 56.5%),radial-gradient(ellipse at 75% 15%,rgba(98,217,232,.12),transparent 38%);z-index:-1}
+.wrap{width:min(1120px,calc(100% - 40px));margin:auto}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand{display:flex;gap:12px;align-items:center;font-weight:900;letter-spacing:.13em}.mark{width:34px;height:34px;border:2px solid var(--lime);display:grid;place-items:center;transform:skew(-12deg);color:var(--lime);font-size:17px}
+.navtag{color:var(--muted);font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+.hero{min-height:600px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:34px;padding:70px 0 54px}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--lime);font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}.eyebrow:before{content:"";width:28px;height:2px;background:var(--lime)}
+h1{font-size:clamp(54px,8vw,100px);line-height:.88;letter-spacing:-.075em;margin:22px 0 24px;font-weight:950}h1 span{color:var(--lime);display:block}
+.lead{max-width:470px;color:#b5c2ce;font-size:17px;line-height:1.7;margin-bottom:32px}
+.actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}.download{display:inline-flex;align-items:center;justify-content:center;gap:13px;padding:17px 23px;background:var(--lime);color:#11170a;text-decoration:none;font-weight:900;letter-spacing:.04em;border-radius:4px;box-shadow:0 12px 40px rgba(216,255,62,.13);transition:.2s}.download:hover{transform:translateY(-3px);box-shadow:0 16px 48px rgba(216,255,62,.23)}.download svg{width:20px;height:20px}.small{color:var(--muted);font-size:12px;line-height:1.5}
+.art{position:relative;min-height:370px;display:grid;place-items:center}.art:before{content:"";position:absolute;width:min(410px,90%);aspect-ratio:1;border:1px solid rgba(98,217,232,.23);border-radius:50%;box-shadow:0 0 90px rgba(98,217,232,.08),inset 0 0 70px rgba(98,217,232,.04)}.art:after{content:"";position:absolute;width:82%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);transform:rotate(-25deg);opacity:.65}
+.car{width:min(390px,100%);filter:drop-shadow(0 26px 35px rgba(0,0,0,.65));z-index:1;transform:rotate(-9deg)}
+.specs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:rgba(17,25,35,.75);margin:0 0 100px}.spec{padding:23px 26px;border-right:1px solid var(--line)}.spec:last-child{border:0}.spec b{display:block;font-size:13px;letter-spacing:.12em;text-transform:uppercase}.spec span{display:block;color:var(--muted);font-size:13px;margin-top:8px}
+.section{padding:0 0 100px}.section h2{font-size:28px;letter-spacing:-.04em;margin:0 0 22px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.step{border:1px solid var(--line);background:var(--panel);padding:24px;min-height:150px}.num{font-size:12px;color:var(--lime);letter-spacing:.16em}.step h3{margin:16px 0 8px;font-size:16px}.step p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+footer{border-top:1px solid var(--line);padding:26px 0 34px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:58px 0 30px;gap:10px}.art{min-height:260px;grid-row:1}.car{width:min(320px,90%)}.specs{grid-template-columns:1fr;margin-bottom:70px}.spec{border-right:0;border-bottom:1px solid var(--line)}.steps{grid-template-columns:1fr}.navtag{font-size:10px}.lead{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="wrap nav"><div class="brand"><div class="mark">R</div><span>RALLY DUEL</span></div><div class="navtag">OFF-ROAD • MULTIPLAYER</div></header>
+<main class="wrap">
+<section class="hero">
+<div>
+<div class="eyebrow">Готов к старту?</div>
+<h1>RALLY<span>DUEL.</span></h1>
+<p class="lead">Гравийные дороги, лесные повороты и заезды с друзьями. Скачай установщик и выходи на старт.</p>
+<div class="actions">
+<a class="download" id="download" href="https://github.com/gifkagif40-beep/RALLY-DUEL/releases/latest/download/RALLY-DUEL-Setup.exe">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5M12 15V3"/></svg>
+СКАЧАТЬ ДЛЯ WINDOWS</a>
+<div class="small"><div id="version">Проверяем актуальную версию…</div><div>Установщик игры • бесплатно</div></div>
+</div>
+</div>
+<div class="art" aria-label="Стилизованный раллийный автомобиль">
+<svg class="car" viewBox="0 0 560 330" role="img" aria-label="Раллийная машина на гравийной дороге">
+<defs><linearGradient id="body" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f4f6f7"/><stop offset=".48" stop-color="#aebbc4"/><stop offset="1" stop-color="#4c5c68"/></linearGradient><linearGradient id="glass" x1="0" x2="1"><stop stop-color="#18313d"/><stop offset="1" stop-color="#4c8390"/></linearGradient></defs>
+<ellipse cx="282" cy="265" rx="210" ry="28" fill="#000" opacity=".48"/>
+<g transform="translate(22 3) rotate(-5 270 160)">
+<path d="M90 190 117 112q9-22 36-31l105-28q30-8 62 3l102 40q22 9 31 34l26 73-25 34H98Z" fill="#10171d" stroke="#71808b" stroke-width="5"/>
+<path d="m115 177 26-61q6-14 24-19l99-27q25-7 49 2l93 37q17 7 23 25l19 55-32 31H126Z" fill="url(#body)" stroke="#dce5e9" stroke-width="3"/>
+<path d="m184 103 83-24q24-7 43 1l72 29 20 53H159Z" fill="url(#glass)" stroke="#101c24" stroke-width="8"/>
+<path d="m276 81-3 81" stroke="#d8e3e7" stroke-width="6" opacity=".6"/><path d="m154 166 245 0" stroke="#e9f1f3" stroke-width="3" opacity=".5"/>
+<path d="m120 177 312-7 11 35-30 26H124l-20-19Z" fill="#e9edf0"/>
+<path d="m117 190 321-9-5 19-30 24H128l-17-20Z" fill="#c6d0d5"/>
+<path d="m134 205 288-7-21 25H139Z" fill="#d8ff3e"/>
+<path d="m152 116 96-27 4 25-112 33Z" fill="#d8ff3e"/><path d="m288 88 93 35 6 18-98-30Z" fill="#d8ff3e"/>
+<path d="m196 112 56-17 1 43-65 19Z" fill="#f3f5f6"/><path d="m290 97 64 25 5 30-69-20Z" fill="#f3f5f6"/>
+<path d="m116 177 34-7-10 21-33 4Z" fill="#eaf7ff"/><path d="m405 165 26 5 13 24-31-1Z" fill="#eaf7ff"/>
+<g fill="#090d12" stroke="#6b7880" stroke-width="5"><rect x="108" y="185" width="57" height="93" rx="20"/><rect x="383" y="180" width="57" height="93" rx="20"/></g>
+<g fill="#aeb9c0" stroke="#27343c" stroke-width="4"><circle cx="137" cy="230" r="20"/><circle cx="411" cy="225" r="20"/></g>
+<g fill="none" stroke="#e6edf0" stroke-width="3"><path d="M137 212v36m-18-18h36m-31-13 26 26m0-26-26 26"/><path d="M411 207v36m-18-18h36m-31-13 26 26m0-26-26 26"/></g>
+<path d="m145 77 17-28 33-7 5 13-38 15Z" fill="#d8ff3e"/><path d="m367 87 30-8 22 17-5 12-36-8Z" fill="#d8ff3e"/>
+<path d="m185 151 190-4" stroke="#d8ff3e" stroke-width="5"/><text x="270" y="143" fill="#f7fafb" font-size="16" font-weight="900" text-anchor="middle" letter-spacing="3">RALLY DUEL</text>
+</g></svg>
+</div>
+</section>
+<section class="specs">
+<div class="spec"><b>Платформа</b><span>Windows PC</span></div>
+<div class="spec"><b>Формат</b><span>Установщик .exe</span></div>
+<div class="spec"><b>Обновления</b><span>Ссылка всегда на последний релиз</span></div>
+</section>
+<section class="section"><h2>Как начать играть</h2><div class="steps">
+<article class="step"><div class="num">01 / DOWNLOAD</div><h3>Скачай игру</h3><p>Нажми кнопку загрузки и дождись скачивания установщика.</p></article>
+<article class="step"><div class="num">02 / INSTALL</div><h3>Установи</h3><p>Запусти RALLY-DUEL-Setup.exe и следуй шагам установщика.</p></article>
+<article class="step"><div class="num">03 / RACE</div><h3>Выходи на трассу</h3><p>Запусти игру, создай комнату и пригласи друга по коду.</p></article>
+</div></section>
+</main>
+<footer class="wrap"><span>© RALLY DUEL</span><span>Официальная страница загрузки игры</span></footer>
+<script>
+(async()=>{const el=document.getElementById('version');try{const r=await fetch('https://api.github.com/repos/gifkagif40-beep/RALLY-DUEL/releases/latest',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw new Error('release unavailable');const d=await r.json();const date=d.published_at?new Date(d.published_at).toLocaleDateString('ru-RU'):'';el.textContent=(d.tag_name||'Последняя версия')+(date?' • '+date:'');}catch{el.textContent='Последняя доступная сборка';}})();
+</script>
+</body></html>
