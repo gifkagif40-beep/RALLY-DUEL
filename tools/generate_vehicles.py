@@ -94,17 +94,30 @@ def build_car(kind, origin):
         for y in (-1.38,1.35):
             uv=track(uv_sphere("Wide fender flare",(origin[0]+side*0.91,origin[1]+y,origin[2]+0.83),(0.17,0.62,0.51),DARK))
         box("Rally mudflap",(side*0.88,2.00,0.40),(0.10,0.22,0.48),DARK,0.02)
-    # Four independent detailed wheels, with visible multi-spoke hubs.
+    # Each wheel is a real assembly so tyre, rim, hub and spokes rotate together.
     for side in (-1,1):
         for y in (-1.38,1.35):
             x=origin[0]+side*0.96; yy=origin[1]+y; z=origin[2]+0.62
-            track(cylinder("Independent rally tyre",(x,yy,z),0.43,0.27,RUBBER,vertices=20))
-            track(cylinder("Alloy rim",(x+side*0.145,yy,z),0.285,0.035,GOLD if is_evo else METAL,vertices=16))
-            track(cylinder("Wheel hub",(x+side*0.17,yy,z),0.095,0.045,DARK,vertices=12))
+            axle_name = "Front" if y < 0 else "Rear"
+            side_name = "Left" if side < 0 else "Right"
+            wheel_root=bpy.data.objects.new("Wheel_"+axle_name+"_"+side_name, None)
+            bpy.context.collection.objects.link(wheel_root)
+            wheel_root.location=(x,yy,z)
+            bpy.context.view_layer.update()
+            created.append(wheel_root)
+
+            tyre=cylinder("Independent rally tyre",(x,yy,z),0.43,0.27,RUBBER,vertices=20)
+            rim=cylinder("Alloy rim",(x+side*0.145,yy,z),0.285,0.035,GOLD if is_evo else METAL,vertices=16)
+            hub=cylinder("Wheel hub",(x+side*0.17,yy,z),0.095,0.045,DARK,vertices=12)
+            for part in (tyre,rim,hub):
+                part.parent=wheel_root
+                part.matrix_parent_inverse=wheel_root.matrix_world.inverted()
             for a in range(8):
                 ang=a*math.tau/8
-                spoke=box("Wheel spoke",(side*1.145, y+math.sin(ang)*0.18, 0.62+math.cos(ang)*0.18),(0.035,0.22,0.045),METAL,0.008)
+                spoke=cube("Wheel spoke",(origin[0]+side*1.145,origin[1]+y+math.sin(ang)*0.18,origin[2]+0.62+math.cos(ang)*0.18),(0.035,0.22,0.045),METAL,0.008)
                 spoke.rotation_euler[0]=ang
+                spoke.parent=wheel_root
+                spoke.matrix_parent_inverse=wheel_root.matrix_world.inverted()
     # Front lighting and grille.
     for side in (-1,1):
         box("Headlight",(side*0.63,-2.315,0.99),(0.48,0.045,0.22),LAMP,0.035)
