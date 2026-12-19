@@ -74,7 +74,7 @@ func _setup_environment() -> void:
     sun.shadow_enabled = true
     add_child(sun)
 
-func _build_winter_track() -> void:
+func _build_winter_track(seed: int = -1) -> void:
     track_root = Node3D.new()
     track_root.name = "LongForestGravelStage"
     add_child(track_root)
@@ -99,7 +99,7 @@ func _build_winter_track() -> void:
     ground.add_child(ground_shape)
     track_root.add_child(ground)
 
-    track_points = _track_points()
+    track_points = _track_points(seed)
     for i in range(track_points.size() - 1):
         var a: Vector3 = track_points[i]
         var b: Vector3 = track_points[i + 1]
@@ -113,12 +113,29 @@ func _build_winter_track() -> void:
     _add_start_gate(track_points[0])
     _add_finish_gate(track_points[track_points.size() - 1])
 
-func _track_points() -> Array[Vector3]:
+func _track_points(seed: int = -1) -> Array[Vector3]:
     var result: Array[Vector3] = []
+    var rng := RandomNumberGenerator.new()
+    if seed == -1:
+        rng.randomize()
+    else:
+        rng.seed = seed
+    var phase_a := rng.randf_range(-0.55, 0.55)
+    var phase_b := rng.randf_range(-PI, PI)
+    var phase_c := rng.randf_range(-PI, PI)
+    var amplitude_a := rng.randf_range(48.0, 68.0)
+    var amplitude_b := rng.randf_range(14.0, 29.0)
+    var amplitude_c := rng.randf_range(5.0, 12.0)
+    var frequency_a := rng.randf_range(2.2, 3.5)
+    var frequency_b := rng.randf_range(7.0, 10.5)
+    var frequency_c := rng.randf_range(16.0, 22.0)
     for i in range(281):
         var t := float(i) / 280.0
         var z := 1400.0 - t * 2800.0
-        var x := sin(t * PI * 2.8) * 58.0 + sin(t * PI * 8.5) * 22.0 + sin(t * PI * 19.0) * 8.0
+        var envelope := sin(PI * t)
+        var x := (sin(t * PI * frequency_a + phase_a) * amplitude_a
+            + sin(t * PI * frequency_b + phase_b) * amplitude_b
+            + sin(t * PI * frequency_c + phase_c) * amplitude_c) * envelope
         result.append(Vector3(x, 0.0, z))
     return result
 
@@ -420,6 +437,7 @@ func _on_http_completed(result: int, response_code: int, headers: PackedStringAr
         status_label.text = parsed.get("error", "Room request failed.") if typeof(parsed) == TYPE_DICTIONARY else "Invalid server response."
         return
     code_input.text = str(parsed.get("code", ""))
+    _rebuild_track_for_room(code_input.text.hash())
     invite_button.disabled = request_action != "create"
     if request_action == "create":
         DisplayServer.clipboard_set("RALLY DUEL room code: " + code_input.text)
@@ -427,6 +445,12 @@ func _on_http_completed(result: int, response_code: int, headers: PackedStringAr
     else:
         status_label.text = "Joining room " + code_input.text + "..."
     _connect_room(str(parsed.get("websocket", "")))
+
+func _rebuild_track_for_room(seed: int) -> void:
+    if track_root != null:
+        remove_child(track_root)
+        track_root.queue_free()
+    _build_winter_track(seed)
 
 func _connect_room(url: String) -> void:
     socket = WebSocketPeer.new()
