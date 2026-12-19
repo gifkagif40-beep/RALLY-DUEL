@@ -1,0 +1,51 @@
+name: Build RALLY DUEL for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "project.godot"
+      - "project.godot"
+      - "scenes/**"
+      - "scripts/**"
+      - "art/**"
+      - "export_presets.cfg"
+      - ".github/workflows/build-windows.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Import project resources
+        run: godot --headless --path . --editor --quit
+
+      - name: Export Windows executable
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-release "Windows Desktop" build/RALLY-DUEL.exe
+          test -s build/RALLY-DUEL.exe
+
+      - name: Package game
+        run: |
+          cd build
+          zip -9 RALLY-DUEL-Windows.zip RALLY-DUEL.exe
+          ls -lah
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RALLY-DUEL-Windows
+          path: |
+            build/RALLY-DUEL.exe
+            build/RALLY-DUEL-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
