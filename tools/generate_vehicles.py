@@ -157,12 +157,21 @@ def build_car(kind, origin):
     root.location=origin
     return root
 
-# Clear default scene.
+def export_vehicle(root, filepath):
+    bpy.ops.object.select_all(action="DESELECT")
+    root.select_set(True)
+    for child in root.children_recursive:
+        child.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    bpy.ops.export_scene.gltf(filepath=filepath, export_format="GLB", use_selection=True, export_apply=True)
+
+# Export each car separately at the origin so Godot can instance them independently.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
-build_car("evo6_marlboro",(0,0,0))
-build_car("subaru_gc8",(5,0,0))
-# Set a clean, useful origin and export both cars in one GLB; each remains a named root.
+evo = build_car("evo6_marlboro",(0,0,0))
+export_vehicle(evo, "art/vehicles/evo_vi_marlboro.glb")
 bpy.ops.object.select_all(action="SELECT")
-bpy.ops.export_scene.gltf(filepath="art/vehicles/rally_duel_vehicles.glb", export_format="GLB", use_selection=True, export_apply=True)
-print("RALLY DUEL vehicles exported")
+bpy.ops.object.delete(use_global=False)
+subaru = build_car("subaru_gc8",(0,0,0))
+export_vehicle(subaru, "art/vehicles/subaru_gc8.glb")
+print("RALLY DUEL vehicle GLBs exported")
