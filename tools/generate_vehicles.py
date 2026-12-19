@@ -50,7 +50,7 @@ def uv_sphere(name, loc, scale, material):
     o.data.materials.append(material)
     return o
 
-def cylinder(name, loc, radius, depth, material, rotation=(math.pi/2,0,0), vertices=16):
+def cylinder(name, loc, radius, depth, material, rotation=(0,math.pi/2,0), vertices=16):
     bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc, rotation=rotation)
     o=bpy.context.object; o.name=name; o.data.materials.append(material)
     bevel=o.modifiers.new("Rim edge", "BEVEL"); bevel.width=0.018; bevel.segments=1
