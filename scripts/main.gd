@@ -20,7 +20,7 @@ func _ready() -> void:
 
 func _setup_input() -> void:
     _add_key("accelerate", KEY_W)
-    _add_key(" brake", KEY_S)
+    _add_key("brake", KEY_S)
     _add_key("steer_left", KEY_A)
     _add_key("steer_right", KEY_D)
     _add_key("handbrake", KEY_SPACE)
