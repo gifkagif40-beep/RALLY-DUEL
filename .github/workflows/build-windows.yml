@@ -42,10 +42,11 @@ jobs:
         run: |
           mkdir -p build
           set +e
-          godot --headless --verbose --path . --export-release "Windows Desktop" build/RALLY-DUEL.exe 2>&1 | tee build/export.log
-          result=${PIPESTATUS[0]}
-          echo "Godot export exit code: $result" | tee -a build/export.log
-          ls -lah build | tee -a build/export.log
+          godot --headless --verbose --path . --export-release "Windows Desktop" build/RALLY-DUEL.exe > build/export.log 2>&1
+          result=$?
+          cat build/export.log
+          echo "Godot export exit code: $result"
+          ls -lah build
           exit $result
 
       - name: Upload build diagnostics
