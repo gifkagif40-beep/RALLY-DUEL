@@ -11,6 +11,7 @@ const REVERSE_SPEED := 12.0
 const STEER_RATE := 1.65
 const GRIP := 7.5
 const HANDBRAKE_GRIP := 1.2
+const WHEEL_RADIUS := 0.43
 const SUBARU_MODEL: PackedScene = preload("res://art/vehicles/subaru_gc8.glb")
 const EVO_MODEL: PackedScene = preload("res://art/vehicles/evo_vi_marlboro.glb")
 
@@ -150,7 +151,7 @@ func _physics_process(delta: float) -> void:
         camera_pivot.rotation.x = camera_pitch
     var forward_speed := velocity.dot(-global_transform.basis.z)
     for wheel in wheel_nodes:
-        wheel.rotate_x(-forward_speed * delta / 0.43)
+        wheel.rotate_x(-forward_speed * delta / WHEEL_RADIUS)
     for wheel in front_wheel_nodes:
         wheel.rotation.y = -steering * 0.34
 
