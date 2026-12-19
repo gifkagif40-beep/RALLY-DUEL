@@ -396,6 +396,10 @@ func _process(delta: float) -> void:
 func _handle_network_packet(packet: Dictionary) -> void:
     var kind := str(packet.get("type", ""))
     if kind == "welcome":
+        for existing in cars.values():
+            existing.queue_free()
+        cars.clear()
+        local_car = null
         local_driver_id = int(packet.get("player", 1))
         remote_driver_id = 2 if local_driver_id == 1 else 1
         _spawn_player(local_driver_id)
