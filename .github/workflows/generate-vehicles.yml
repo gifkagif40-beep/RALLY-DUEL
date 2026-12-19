@@ -10,12 +10,18 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: rally-vehicle-generation
+  cancel-in-progress: true
+
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Install Blender
         run: |
@@ -26,9 +32,16 @@ jobs:
         run: |
           mkdir -p art/vehicles
           blender --background --factory-startup --python tools/generate_vehicles.py
+          echo "Generated files:"
+          ls -lah art/vehicles
+          test -s art/vehicles/evo_vi_marlboro.glb
+          test -s art/vehicles/subaru_gc8.glb
 
-      - name: Commit generated vehicle asset
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "Generate low-poly rally vehicle GLB assets"
-          file_pattern: "art/vehicles/*.glb"
+      - name: Commit generated vehicle assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f art/vehicles/evo_vi_marlboro.glb art/vehicles/subaru_gc8.glb
+          git status --short
+          git commit -m "Add generated low-poly rally vehicle GLB assets" || echo "No asset changes to commit"
+          git push
