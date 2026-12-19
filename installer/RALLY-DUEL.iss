@@ -22,8 +22,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: checkedonce
 
 [Files]
-Source: "payload\RALLY-DUEL.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "payload\RALLY-DUEL.pck"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\payload\RALLY-DUEL.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\payload\RALLY-DUEL.pck"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\RALLY DUEL"; Filename: "{app}\RALLY-DUEL.exe"; WorkingDir: "{app}"
