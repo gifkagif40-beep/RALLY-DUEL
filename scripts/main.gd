@@ -157,40 +157,6 @@ func _add_track_segment(center: Vector3, length: float, yaw: float) -> void:
         road.add_child(rut)
     track_root.add_child(road)
 
-func _scatter_pines(points: Array[Vector3], count: int) -> void:
-    var wood := _mat(Color(0.22, 0.14, 0.085), 1.0)
-    var pine_a := _mat(Color(0.035, 0.12, 0.075), 1.0)
-    var pine_b := _mat(Color(0.055, 0.17, 0.095), 1.0)
-    for i in range(count):
-        var index := randi_range(2, points.size() - 3)
-        var tangent := (points[index + 1] - points[index - 1]).normalized()
-        var side_vector := Vector3(-tangent.z, 0, tangent.x)
-        var side := -1.0 if i % 2 == 0 else 1.0
-        var pos: Vector3 = points[index] + side_vector * side * randf_range(15.0, 88.0)
-        pos += tangent * randf_range(-7.0, 7.0)
-
-        var trunk := MeshInstance3D.new()
-        var trunk_mesh := CylinderMesh.new()
-        trunk_mesh.top_radius = 0.12
-        trunk_mesh.bottom_radius = 0.24
-        trunk_mesh.height = randf_range(4.0, 7.0)
-        trunk.mesh = trunk_mesh
-        trunk.position = pos + Vector3(0, trunk_mesh.height * 0.5, 0)
-        trunk.material_override = wood
-        track_root.add_child(trunk)
-
-        var crown_height := randf_range(7.0, 11.0)
-        for tier in range(3):
-            var crown := MeshInstance3D.new()
-            var cone := CylinderMesh.new()
-            cone.top_radius = 0.0
-            cone.bottom_radius = 2.8 - tier * 0.48
-            cone.height = crown_height * 0.55
-            crown.mesh = cone
-            crown.position = pos + Vector3(0, trunk_mesh.height + tier * crown_height * 0.22 + crown_height * 0.16, 0)
-            crown.material_override = pine_a if tier % 2 == 0 else pine_b
-            track_root.add_child(crown)
-
 func _add_snow_edge(center: Vector3, length: float, yaw: float, offset: float) -> void:
     var bank := StaticBody3D.new()
     bank.position = center + Vector3(cos(yaw) * offset, 0.48, -sin(yaw) * offset)
