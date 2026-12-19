@@ -14,7 +14,7 @@ on:
       - ".github/workflows/build-windows.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -59,6 +59,15 @@ jobs:
             build/RALLY-DUEL-Windows.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish latest installer release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: RALLY DUEL build ${{ github.run_number }}
+          make_latest: true
+          files: installer/output/RALLY-DUEL-Setup.exe
+          fail_on_unmatched_files: true
 
   create-installer:
     needs: build-windows
