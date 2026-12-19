@@ -34,30 +34,27 @@ jobs:
           mkdir -p /tmp/godot-templates
           unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.3.stable/"
-          ls -lah "$HOME/.local/share/godot/export_templates/4.3.stable"
 
       - name: Export Windows executable
-        id: export
-        continue-on-error: true
         run: |
           mkdir -p build
-          set +e
-          godot --headless --verbose --path . --export-release "Windows Desktop" build/RALLY-DUEL.exe > build/export.log 2>&1
-          result=$?
-          cat build/export.log
-          echo "Godot export exit code: $result"
-          ls -lah build
-          exit $result
+          godot --headless --path . --export-release "Windows Desktop" build/RALLY-DUEL.exe
+          test -s build/RALLY-DUEL.exe
+          test -s build/RALLY-DUEL.pck
 
-      - name: Upload build diagnostics
-        if: always()
+      - name: Package Windows game
+        run: |
+          cd build
+          zip -9 RALLY-DUEL-Windows.zip RALLY-DUEL.exe RALLY-DUEL.pck
+          ls -lah
+
+      - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
-          name: RALLY-DUEL-build-diagnostics
-          path: build/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Fail if export failed
-        if: steps.export.outcome == 'failure'
-        run: exit 1
+          name: RALLY-DUEL-Windows
+          path: |
+            build/RALLY-DUEL.exe
+            build/RALLY-DUEL.pck
+            build/RALLY-DUEL-Windows.zip
+          if-no-files-found: error
+          retention-days: 30
