@@ -22,6 +22,16 @@ var track_points: Array[Vector3] = []
 var menu_root: Control
 var car_select: OptionButton
 var invite_button: Button
+var race_hud: PanelContainer
+var room_code_label: Label
+var race_timer_label: Label
+var race_result_label: Label
+var race_started := false
+var race_finished := false
+var race_elapsed := 0.0
+var opponent_finish_time := -1.0
+var pending_race_start := false
+var pending_race_finish := false
 
 func _ready() -> void:
     randomize()
@@ -40,6 +50,7 @@ func _setup_input() -> void:
     _add_key("steer_left", KEY_A)
     _add_key("steer_right", KEY_D)
     _add_key("handbrake", KEY_SPACE)
+    _add_key("reset_car", KEY_R)
 
 func _add_key(action: String, key: Key) -> void:
     if not InputMap.has_action(action):
@@ -54,23 +65,24 @@ func _setup_environment() -> void:
     env.background_mode = Environment.BG_SKY
     env.sky = Sky.new()
     var sky_mat := ProceduralSkyMaterial.new()
-    sky_mat.sky_top_color = Color(0.075, 0.12, 0.09)
-    sky_mat.sky_horizon_color = Color(0.42, 0.53, 0.43)
-    sky_mat.ground_bottom_color = Color(0.42, 0.49, 0.58)
-    sky_mat.ground_horizon_color = Color(0.75, 0.82, 0.9)
+    sky_mat.sky_top_color = Color(0.22, 0.34, 0.48)
+    sky_mat.sky_horizon_color = Color(0.68, 0.78, 0.88)
+    sky_mat.ground_bottom_color = Color(0.48, 0.57, 0.68)
+    sky_mat.ground_horizon_color = Color(0.82, 0.88, 0.95)
     env.sky.sky_material = sky_mat
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.56, 0.64, 0.53)
-    env.ambient_light_energy = 0.85
+    env.ambient_light_color = Color(0.78, 0.85, 0.96)
+    env.ambient_light_energy = 1.25
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.fog_enabled = true
-    env.fog_light_color = Color(0.48, 0.56, 0.46)
-    env.fog_density = 0.0011
+    env.fog_light_color = Color(0.78, 0.85, 0.93)
+    env.fog_density = 0.00055
     world.environment = env
     add_child(world)
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-42, -28, 0)
-    sun.light_energy = 1.35
+    sun.light_color = Color(0.86, 0.92, 1.0)
+    sun.light_energy = 1.75
     sun.shadow_enabled = true
     add_child(sun)
 
@@ -86,7 +98,7 @@ func _build_winter_track(seed: int = -1) -> void:
     ground_mesh.mesh = plane
     ground_mesh.position.y = -0.55
     var forest_floor := StandardMaterial3D.new()
-    forest_floor.albedo_color = Color(0.16, 0.21, 0.15)
+    forest_floor.albedo_color = Color(0.78, 0.85, 0.93)
     forest_floor.roughness = 1.0
     forest_floor.uv1_scale = Vector3(90, 90, 1)
     ground_mesh.material_override = forest_floor
@@ -108,6 +120,8 @@ func _build_winter_track(seed: int = -1) -> void:
         var direction := (b - a).normalized()
         var yaw := atan2(-direction.x, -direction.z)
         _add_track_segment(center, length, yaw)
+        _add_snow_edge(center, length, yaw, -5.7)
+        _add_snow_edge(center, length, yaw, 5.7)
 
     _scatter_pines(track_points, 760)
     _add_start_gate(track_points[0])
@@ -149,7 +163,7 @@ func _add_track_segment(center: Vector3, length: float, yaw: float) -> void:
     road_mesh.size = Vector3(9.2, 0.18, length)
     mesh.mesh = road_mesh
     var dirt := StandardMaterial3D.new()
-    dirt.albedo_color = Color(0.29, 0.25, 0.18)
+    dirt.albedo_color = Color(0.48, 0.55, 0.64)
     dirt.roughness = 1.0
     dirt.uv1_scale = Vector3(0.7, 0.7, 1)
     mesh.material_override = dirt
@@ -168,7 +182,7 @@ func _add_track_segment(center: Vector3, length: float, yaw: float) -> void:
         rut.mesh = rut_mesh
         rut.position = Vector3(side * 1.35, 0.101, 0)
         var rut_material := StandardMaterial3D.new()
-        rut_material.albedo_color = Color(0.17, 0.15, 0.12)
+        rut_material.albedo_color = Color(0.25, 0.31, 0.39)
         rut_material.roughness = 1.0
         rut.material_override = rut_material
         road.add_child(rut)
@@ -201,7 +215,7 @@ func _scatter_pines(points: Array[Vector3], count: int) -> void:
     var snow_mat := _mat(Color(0.88, 0.94, 1.0), 0.9)
     for i in range(count):
         var x := randf_range(-135, 135)
-        var z := randf_range(-145, 145)
+        var z := randf_range(-1450, 1450)
         var pos := Vector3(x, 0, z)
         if _near_road(pos, points, 14.0):
             continue
@@ -325,7 +339,7 @@ func _build_ui() -> void:
     vbox.add_child(title)
 
     var subtitle := Label.new()
-    subtitle.text = "FOREST GRAVEL RALLY  /  TWO DRIVERS"
+    subtitle.text = "WINTER RALLY  /  TWO-PLAYER TIME TRIAL"
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.add_theme_font_size_override("font_size", 15)
     subtitle.add_theme_color_override("font_color", Color(0.67, 0.76, 0.65))
@@ -387,6 +401,68 @@ func _build_ui() -> void:
     status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     status_label.add_theme_color_override("font_color", Color(0.78, 0.84, 0.75))
     vbox.add_child(status_label)
+    _build_race_hud()
+
+func _build_race_hud() -> void:
+    race_hud = PanelContainer.new()
+    race_hud.set_anchors_preset(Control.PRESET_TOP_LEFT)
+    race_hud.offset_left = 22
+    race_hud.offset_top = 22
+    race_hud.offset_right = 350
+    race_hud.offset_bottom = 190
+    race_hud.visible = false
+    menu_root.add_child(race_hud)
+    var panel := VBoxContainer.new()
+    panel.add_theme_constant_override("separation", 7)
+    race_hud.add_child(panel)
+    room_code_label = Label.new()
+    room_code_label.text = "ROOM: ------"
+    room_code_label.add_theme_font_size_override("font_size", 22)
+    panel.add_child(room_code_label)
+    var copy_button := Button.new()
+    copy_button.text = "COPY ROOM CODE"
+    copy_button.custom_minimum_size.y = 34
+    copy_button.pressed.connect(_copy_invite_code)
+    panel.add_child(copy_button)
+    race_timer_label = Label.new()
+    race_timer_label.text = "WAITING FOR OPPONENT"
+    race_timer_label.add_theme_font_size_override("font_size", 20)
+    panel.add_child(race_timer_label)
+    race_result_label = Label.new()
+    race_result_label.text = "TIME TRIAL DUEL"
+    race_result_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    panel.add_child(race_result_label)
+    var reset_button := Button.new()
+    reset_button.text = "RETURN TO TRACK  [R]"
+    reset_button.custom_minimum_size.y = 36
+    reset_button.pressed.connect(_return_to_track)
+    panel.add_child(reset_button)
+
+func _format_race_time(seconds: float) -> String:
+    var total_ms := int(round(seconds * 1000.0))
+    var minutes := total_ms / 60000
+    var secs := (total_ms / 1000) % 60
+    var millis := total_ms % 1000
+    return "%02d:%02d.%03d" % [minutes, secs, millis]
+
+func _return_to_track() -> void:
+    if local_car == null or track_points.is_empty():
+        return
+    var nearest_index := 0
+    var nearest_distance := INF
+    for i in range(track_points.size()):
+        var distance := Vector2(local_car.global_position.x - track_points[i].x, local_car.global_position.z - track_points[i].z).length_squared()
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_index = i
+    var next_index := mini(nearest_index + 1, track_points.size() - 1)
+    var direction := (track_points[next_index] - track_points[nearest_index]).normalized()
+    var yaw := atan2(-direction.x, -direction.z)
+    var right := Vector3(cos(yaw), 0.0, -sin(yaw))
+    var offset := -1.8 if local_driver_id == 1 else 1.8
+    local_car.global_position = track_points[nearest_index] + right * offset + Vector3(0.0, 1.3, 0.0)
+    local_car.global_rotation = Vector3(0.0, yaw, 0.0)
+    local_car.velocity = Vector3.ZERO
 
 func _on_vehicle_selected(index: int) -> void:
     selected_vehicle_id = car_select.get_item_id(index)
@@ -398,6 +474,10 @@ func _start_solo() -> void:
     remote_driver_id = 2
     _spawn_player(local_driver_id, selected_vehicle_id)
     lobby_panel.visible = false
+    race_hud.visible = true
+    room_code_label.text = "SOLO PRACTICE"
+    race_timer_label.text = "FREE DRIVE"
+    race_result_label.text = "R — RETURN TO TRACK"
     status_label.text = "SOLO PRACTICE  •  WASD DRIVE  •  MOUSE LOOK"
 
 func _copy_invite_code() -> void:
@@ -461,6 +541,15 @@ func _connect_room(url: String) -> void:
     socket_active = true
 
 func _process(delta: float) -> void:
+    if local_car != null and Input.is_action_just_pressed("reset_car"):
+        _return_to_track()
+    if race_started and not race_finished:
+        race_elapsed += delta
+        race_timer_label.text = _format_race_time(race_elapsed)
+        if local_car != null and local_car.global_position.distance_to(track_points[track_points.size() - 1]) < 12.0:
+            race_finished = true
+            pending_race_finish = true
+            race_result_label.text = "FINISHED — WAITING FOR OPPONENT"
     if socket_active:
         socket.poll()
         var state := socket.get_ready_state()
@@ -480,6 +569,13 @@ func _process(delta: float) -> void:
                     "velocity": [local_car.velocity.x, local_car.velocity.y, local_car.velocity.z],
                     "vehicle": local_car.vehicle_id
                 }
+                if pending_race_start:
+                    state_packet["race_event"] = "start"
+                    pending_race_start = false
+                elif pending_race_finish:
+                    state_packet["race_event"] = "finish"
+                    state_packet["time"] = race_elapsed
+                    pending_race_finish = false
                 socket.send_text(JSON.stringify(state_packet))
         elif state == WebSocketPeer.STATE_CLOSED:
             socket_active = false
@@ -497,13 +593,43 @@ func _handle_network_packet(packet: Dictionary) -> void:
         _spawn_player(local_driver_id, selected_vehicle_id)
         _spawn_player(remote_driver_id, 2 if selected_vehicle_id == 1 else 1)
         lobby_panel.visible = false
+        race_hud.visible = true
+        room_code_label.text = "ROOM: " + code_input.text
+        race_timer_label.text = "WAITING FOR OPPONENT"
+        race_result_label.text = "TIME TRIAL DUEL • R TO RESET"
+        race_started = false
+        race_finished = false
+        race_elapsed = 0.0
+        opponent_finish_time = -1.0
+        socket.send_text(JSON.stringify({"type": "ready"}))
         status_label.text = "ROOM " + code_input.text + " • You are DRIVER " + str(local_driver_id) + " • Waiting for friend"
     elif kind == "player_joined":
-        status_label.text = "Friend connected • Race ready!"
+        status_label.text = "Friend connected • Time trial ready!"
         _spawn_player(remote_driver_id)
+        socket.send_text(JSON.stringify({"type": "ready"}))
+    elif kind == "ready":
+        if local_driver_id == 1 and not race_started:
+            race_started = true
+            race_elapsed = 0.0
+            pending_race_start = true
+            race_timer_label.text = "00:00.000"
+            race_result_label.text = "GO! REACH THE FINISH"
     elif kind == "player_left":
         status_label.text = "Friend disconnected."
     elif kind == "state":
+        var race_event := str(packet.get("race_event", ""))
+        if race_event == "start" and not race_started:
+            race_started = true
+            race_elapsed = 0.0
+            race_timer_label.text = "00:00.000"
+            race_result_label.text = "GO! REACH THE FINISH"
+        elif race_event == "finish":
+            opponent_finish_time = float(packet.get("time", 0.0))
+            var opponent_text := _format_race_time(opponent_finish_time)
+            if race_finished:
+                race_result_label.text = "YOU: " + _format_race_time(race_elapsed) + "  •  OPPONENT: " + opponent_text
+            else:
+                race_result_label.text = "OPPONENT FINISHED: " + opponent_text
         var p: Array = packet.get("position", [0, 1, 0])
         var r: Array = packet.get("rotation", [0, 0, 0])
         var v: Array = packet.get("velocity", [0, 0, 0])
