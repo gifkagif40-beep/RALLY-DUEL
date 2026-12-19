@@ -128,7 +128,7 @@ func _physics_process(delta: float) -> void:
         wheel.rotate_x(-velocity.length() * delta * 0.12)
 
 func _read_controls() -> void:
-    throttle = Input.get_axis(" brake", "accelerate")
+    throttle = Input.get_axis("brake", "accelerate")
     steering = Input.get_axis("steer_right", "steer_left")
     handbrake = Input.is_action_pressed("handbrake")
 
